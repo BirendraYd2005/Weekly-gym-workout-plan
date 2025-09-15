@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Login - Gym Website</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    /* Message box styles */
+    .message {
+      display: none;
+      margin: 10px 0;
+      padding: 10px;
+      border-radius: 5px;
+      font-size: 14px;
+      text-align: center;
+    }
+    .message.success {
+      display: block;
+      background-color: #d4edda;
+      color: #155724;
+      border: 1px solid #c3e6cb;
+    }
+    .message.error {
+      display: block;
+      background-color: #f8d7da;
+      color: #721c24;
+      border: 1px solid #f5c6cb;
+    }
+  </style>
+</head>
+<body>
+  <div class="form-container">
+    <h2>Login</h2>
+    <form id="loginForm">
+      <input type="text" id="username" placeholder="Username" required><br>
+      <input type="password" id="password" placeholder="Password" required><br>
+      <button type="submit">Login</button>
+    </form>
+
+    <!-- Message container -->
+    <div id="message" class="message"></div>
+
+    <p>New user? <a href="register.html">Register here</a></p>
+  </div>
+
+  <script>
+    // Function to show styled message
+    function showMessage(text, type) {
+      const msg = document.getElementById("message");
+      msg.textContent = text;
+      msg.className = "message " + type; // success or error
+      msg.style.display = "block";
+
+      // Hide after 3 seconds
+      setTimeout(() => {
+        msg.style.display = "none";
+      }, 3000);
+    }
+
+    document.getElementById("loginForm").addEventListener("submit", function(e) {
+      e.preventDefault();
+
+      const username = document.getElementById("username").value;
+      const password = document.getElementById("password").value;
+
+      const userData = localStorage.getItem(username);
+
+      if (!userData) {
+        showMessage("❌ User not found! Please register first.", "error");
+        return;
+      }
+
+      const user = JSON.parse(userData);
+      if (user.password === password) {
+        localStorage.setItem("loggedInUser", username);
+        showMessage("✅ Login successful! Redirecting...", "success");
+        setTimeout(() => {
+          window.location.href = "workoutgym.html";
+        }, 1500);
+      } else {
+        showMessage("❌ Incorrect password!", "error");
+      }
+    });
+  </script>
+</body>
+</html>

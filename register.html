@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Register - Gym Website</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    /* Message box styles */
+    .message {
+      display: none;
+      margin: 10px 0;
+      padding: 10px;
+      border-radius: 5px;
+      font-size: 14px;
+      text-align: center;
+    }
+    .message.success {
+      display: block;
+      background-color: #d4edda;
+      color: #155724;
+      border: 1px solid #c3e6cb;
+    }
+    .message.error {
+      display: block;
+      background-color: #f8d7da;
+      color: #721c24;
+      border: 1px solid #f5c6cb;
+    }
+  </style>
+</head>
+<body>
+  <div class="form-container">
+    <h2>Register</h2>
+    <form id="registerForm">
+      <input type="email" id="email" placeholder="Email" required><br>
+      <input type="text" id="username" placeholder="Username" required><br>
+      <input type="password" id="password" placeholder="Password" required><br>
+      <button type="submit">Register</button>
+    </form>
+
+    <!-- Message container -->
+    <div id="message" class="message"></div>
+
+    <p>Already registered? <a href="index.html">Login here</a></p>
+  </div>
+
+  <script>
+    // Function to show styled message
+    function showMessage(text, type) {
+      const msg = document.getElementById("message");
+      msg.textContent = text;
+      msg.className = "message " + type;
+      msg.style.display = "block";
+
+      // Hide automatically after 3 sec
+      setTimeout(() => {
+        msg.style.display = "none";
+      }, 3000);
+    }
+
+    document.getElementById("registerForm").addEventListener("submit", function(e) {
+      e.preventDefault();
+
+      const email = document.getElementById("email").value;
+      const username = document.getElementById("username").value;
+      const password = document.getElementById("password").value;
+
+      // ✅ Check if username already exists
+      if (localStorage.getItem(username)) {
+        showMessage("❌ Username already taken! Please choose another.", "error");
+        return;
+      }
+
+      // ✅ Check if email already exists
+      for (let i = 0; i < localStorage.length; i++) {
+        let key = localStorage.key(i);
+        if (key !== "loggedInUser") { // ignore session
+          try {
+            let storedUser = JSON.parse(localStorage.getItem(key));
+            if (storedUser && storedUser.email === email) {
+              showMessage("❌ Email already registered! Redirecting to login...", "error");
+              setTimeout(() => {
+                window.location.href = "index.html";
+              }, 1500);
+              return;
+            }
+          } catch (e) {}
+        }
+      }
+
+      // ✅ Save new user
+      localStorage.setItem(username, JSON.stringify({ email, password }));
+      showMessage("✅ Registration successful! Redirecting to login...", "success");
+
+      setTimeout(() => {
+        window.location.href = "index.html";
+      }, 1500);
+    });
+  </script>
+</body>
+</html>
